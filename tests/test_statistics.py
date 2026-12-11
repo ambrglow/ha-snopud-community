@@ -301,9 +301,25 @@ def test_overlap_cost_correction() -> None:
     print("✓ cost-series overlap corrections land correctly")
 
 
+def test_metadata_specifies_unit_class() -> None:
+    """HA 2026.12 rejects external statistics metadata without a
+    ``unit_class`` key ("Statistics metadata must specify unit_class"),
+    failing integration setup. kWh is the energy class; USD has none."""
+    energy = stats_mod._stat_metadata(
+        statistic_id="snopud:energy_consumption_ACCT1", name="e", unit="kWh",
+    )
+    cost = stats_mod._stat_metadata(
+        statistic_id="snopud:energy_cost_ACCT1", name="c", unit="USD",
+    )
+    assert "unit_class" in energy and energy["unit_class"] == "energy"
+    assert "unit_class" in cost and cost["unit_class"] is None
+    print("✓ metadata carries unit_class (energy / None)")
+
+
 if __name__ == "__main__":
     test_pure_append_fast_path()
     test_overlap_correction_rewrites_prior_value()
     test_billing_supplement_preserves_existing_on_collision()
     test_overlap_cost_correction()
+    test_metadata_specifies_unit_class()
     print("\nall statistics tests passed")

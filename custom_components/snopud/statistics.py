@@ -71,6 +71,9 @@ def _stat_metadata(*, statistic_id: str, name: str, unit: str) -> dict:
         "name": name,
         "source": DOMAIN,
         "statistic_id": statistic_id,
+        # Required since HA 2026.12 ("Statistics metadata must specify
+        # unit_class"). kWh converts as energy; USD has no unit class.
+        "unit_class": "energy" if unit == STATISTIC_UNIT_KWH else None,
         "unit_of_measurement": unit,
     }
     if _STATISTIC_MEAN_TYPE_NONE is not None:
